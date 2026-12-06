@@ -40,8 +40,8 @@ jobs:
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk DNG-Radar-0.5.0-android.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk DNG-Radar-0.5.1-android.apk
       - uses: actions/upload-artifact@v4
         with:
           name: DNG-Radar-Android
-          path: DNG-Radar-0.5.0-android.apk
+          path: DNG-Radar-0.5.1-android.apk
