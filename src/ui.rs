@@ -81,6 +81,24 @@ impl ChartBrowser {
         };
     }
 }
+/// Extra space kept free at the screen edges, in points: `[top, other sides]`.
+/// Android devices differ in how they hide the top of the window behind the status
+/// bar, camera cutout or pull-down gesture, so the operator can adjust it.
+const EDGE_CHOICES: [f32; 6] = [0., 16., 32., 48., 64., 96.];
+fn edge_file() -> std::path::PathBuf {
+    model::dir().join("edge-padding.txt")
+}
+fn read_edge() -> [f32; 2] {
+    let default = if platform::is_android() { [8., 4.] } else { [0., 0.] };
+    let Ok(t) = std::fs::read_to_string(edge_file()) else {
+        return default;
+    };
+    let v: Vec<f32> = t.split_whitespace().filter_map(|x| x.parse().ok()).collect();
+    match v[..] {
+        [a, b] if (0. ..=160.).contains(&a) && (0. ..=160.).contains(&b) => [a, b],
+        _ => default,
+    }
+}
 fn ui_scale_file() -> std::path::PathBuf {
     model::dir().join("ui-scale.txt")
 }
@@ -94,8 +112,8 @@ fn read_ui_scale() -> f32 {
 /// Larger touch targets for finger operation.
 fn touch_style(ctx: &egui::Context) {
     let mut st = (*ctx.style()).clone();
-    st.spacing.interact_size = Vec2::new(44., 34.);
-    st.spacing.button_padding = Vec2::new(10., 7.);
+    st.spacing.interact_size = Vec2::new(48., 40.);
+    st.spacing.button_padding = Vec2::new(12., 8.);
     st.spacing.item_spacing = Vec2::new(8., 8.);
     st.spacing.slider_width = 160.;
     st.spacing.icon_width = 24.;
@@ -180,6 +198,7 @@ pub struct App {
     chart_browser: Option<ChartBrowser>,
     page: Page,
     tools_open: bool,
+    edge: [f32; 2],
     share_marks: bool,
     ui_scale: f32,
     frames: u32,
@@ -280,12 +299,13 @@ impl App {
                 _ => Page::Radar,
             },
             tools_open: false,
+            edge: read_edge(),
             share_marks: false,
             ui_scale: 1.,
             frames: 0,
             screenshot,
         };
-        if platform::is_android() {
+        if platform::is_android() || crate::has("--qa-touch") {
             touch_style(ctx);
         }
         app.ui_scale = read_ui_scale();
@@ -353,7 +373,7 @@ impl App {
         ui.push_id(slot, |ui| {
             if ui.ctx().content_rect().width() < COMPACT_WIDTH {
                 ui.horizontal_wrapped(|ui| {
-                    let key = egui::Vec2::new(46., 34.);
+                    let key = egui::Vec2::new(48., ui.spacing().interact_size.y.max(40.));
                     if ui.add(egui::Button::new("−").min_size(key)).clicked() {
                         self.charts.zoom = (self.charts.zoom - 0.5).max(0.);
                         self.fill = false;
@@ -2069,7 +2089,68 @@ impl App {
             self.load_remote_config();
         }
     }
+    /// Reserves empty strips at the screen edges so no control sits under the
+    /// status bar, camera cutout, gesture area or rounded corners.
+    fn keep_clear_of_system_bars(&self, ctx: &egui::Context) {
+        let ppp = ctx.pixels_per_point();
+        let sys = platform::system_insets_px().map(|v| v / ppp);
+        let (top, bottom, left, right) = (
+            sys[0] + self.edge[0],
+            sys[1] + self.edge[1],
+            sys[2] + self.edge[1],
+            sys[3] + self.edge[1],
+        );
+        let none = egui::Frame::NONE;
+        if top > 0. {
+            egui::TopBottomPanel::top("safe_top")
+                .exact_height(top)
+                .frame(none)
+                .show_separator_line(false)
+                .show(ctx, |_| {});
+        }
+        if bottom > 0. {
+            egui::TopBottomPanel::bottom("safe_bottom")
+                .exact_height(bottom)
+                .frame(none)
+                .show_separator_line(false)
+                .show(ctx, |_| {});
+        }
+        if left > 0. {
+            egui::SidePanel::left("safe_left")
+                .exact_width(left)
+                .frame(none)
+                .show_separator_line(false)
+                .show(ctx, |_| {});
+        }
+        if right > 0. {
+            egui::SidePanel::right("safe_right")
+                .exact_width(right)
+                .frame(none)
+                .show_separator_line(false)
+                .show(ctx, |_| {});
+        }
+    }
     fn display_settings(&mut self, ui: &mut egui::Ui) {
+        ui.heading("Screen edges");
+        ui.label("If buttons at the top or sides cannot be pressed, add space here. Applied on top of what the device reports.");
+        let before = self.edge;
+        ui.label("Top");
+        ui.horizontal_wrapped(|ui| {
+            for v in EDGE_CHOICES {
+                ui.selectable_value(&mut self.edge[0], v, format!("{v:.0}"));
+            }
+        });
+        ui.label("Other sides");
+        ui.horizontal_wrapped(|ui| {
+            for v in EDGE_CHOICES {
+                ui.selectable_value(&mut self.edge[1], v, format!("{v:.0}"));
+            }
+        });
+        if self.edge != before {
+            let _ = std::fs::create_dir_all(model::dir());
+            let _ = std::fs::write(edge_file(), format!("{} {}", self.edge[0], self.edge[1]));
+        }
+        ui.separator();
         ui.heading("Interface size");
         ui.label("Scales text and buttons on this device only; remembered when you reopen the app.");
         let mut picked = self.ui_scale;
@@ -2318,6 +2399,7 @@ impl App {
             self.capture(ctx);
             return;
         }
+        self.keep_clear_of_system_bars(ctx);
         let compact = ctx.content_rect().width() < COMPACT_WIDTH;
         if compact && self.dual {
             self.dual = false;
@@ -2656,7 +2738,7 @@ impl App {
         if self.operations_open {
             let mut open = true;
             fit(
-                egui::Window::new("Navigation readings and contacts")
+                egui::Window::new(if ctx.content_rect().width() < COMPACT_WIDTH { "Readings" } else { "Navigation readings and contacts" })
                     .open(&mut open)
                     .resizable(true)
                     .default_size([640., 480.]),
@@ -3040,6 +3122,8 @@ mod interaction_tests {
                 for window in 0..8 {
                     let ctx = egui::Context::default();
                     let mut app = client(&ctx);
+                    touch_style(&ctx);
+                    app.edge = [32., 8.];
                     app.page = page;
                     if window >= 4 {
                         app.tab = ["Charts", "Display", "Readings & alerts", "About"][window - 4].into();

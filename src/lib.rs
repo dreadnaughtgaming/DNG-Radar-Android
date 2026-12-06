@@ -96,6 +96,16 @@ pub fn android_entry(app: android_activity::AndroidApp) {
         android_activity::WindowManagerFlags::empty(),
     );
     let _ = ANDROID_APP.set(app);
+    platform::set_inset_source(|| {
+        let Some(app) = ANDROID_APP.get() else {
+            return [0.; 4];
+        };
+        let Some(win) = app.native_window() else {
+            return [0.; 4];
+        };
+        let r = app.content_rect();
+        platform::insets_from_rect((win.width(), win.height()), (r.left, r.top, r.right, r.bottom))
+    });
     entry(Role::Client);
 }
 #[cfg(target_os = "android")]

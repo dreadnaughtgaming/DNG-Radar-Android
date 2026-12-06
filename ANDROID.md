@@ -47,7 +47,8 @@ loads it.
 - Narrow screens (under 900 points) get **Radar / Controls / Contacts** pages instead of side panels. Tablets in landscape keep the desktop layout. Dual view is desktop only.
 - Pinch zooms, one finger pans, tap marks an echo, **long-press** is right-click (marker menu).
   Tick *Share new markers* in Controls to share instead of using Shift-click.
-- **Settings → Display** sets the interface size (80–175 %), remembered per device.
+- Buttons are 40 points tall. The app keeps clear of the status bar, camera cutout and the bottom home/gesture bar: it compares the free screen area Android reports with its own drawing surface, reserves the bar sizes only when the surface runs under the bars, and adds a small adjustable margin (default 8 top, 4 other sides).
+- **Settings → Display** sets the interface size (80–175 %) and the screen-edge margins, remembered per device. If anything at the top is still hard to press, raise *Top* there.
 - The screen stays on while the app runs. The Back button closes the app.
 - Text entry uses the Android keyboard through key events: no paste, no composing input. That is why `connection.json` exists.
 
@@ -62,7 +63,7 @@ loads it.
 The package id is `com.jeffrey.dng`; change it in `android/app/build.gradle` if you like.
 
 ## What was verified
-On a Linux host: `cargo test --locked` (72 pass, including new tests that the phone layout fits 360x640,
+On a Linux host: `cargo test --locked` (73 pass, including new tests that the phone layout fits 360x640,
 400x800 and 850x380 for every page, window and settings tab), `cargo check --workspace`, the Gradle
 files parse, and screenshots of the phone layouts under a virtual display.
 **Not verified:** the Android cross-compile, the APK and a run on a device. The sandbox that produced this

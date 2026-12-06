@@ -23,6 +23,46 @@ pub fn install_android(a: Android) {
     let _ = ANDROID.set(a);
 }
 
+static INSET_SOURCE: OnceLock<fn() -> [f32; 4]> = OnceLock::new();
+
+/// Registers how to read the system-bar/cutout insets in physical pixels.
+pub fn set_inset_source(f: fn() -> [f32; 4]) {
+    let _ = INSET_SOURCE.set(f);
+}
+
+/// Pixels covered by system UI: `[top, bottom, left, right]`; zeros when unknown.
+pub fn system_insets_px() -> [f32; 4] {
+    INSET_SOURCE.get().map_or([0.; 4], |f| f())
+}
+
+/// Converts an Android content rectangle (the screen area free of system bars and
+/// keyboard, in screen coordinates) into insets `[top, bottom, left, right]` for a
+/// drawing surface of `window` pixels.
+///
+/// Two layouts exist. Edge-to-edge: the surface covers the whole screen, so the
+/// rectangle sits inside it and the offsets are the bar sizes. Bars-excluded: Android
+/// already placed the surface between the bars, so it is as large as the rectangle and
+/// nothing may be reserved again (that would leave a double gap). An empty or unset
+/// rectangle means "unknown".
+pub fn insets_from_rect(
+    window: (i32, i32),
+    rect: (i32, i32, i32, i32), // left, top, right, bottom
+) -> [f32; 4] {
+    let (l, t, r, b) = rect;
+    if r <= l || b <= t || window.0 <= 0 || window.1 <= 0 {
+        return [0.; 4];
+    }
+    if ((r - l) - window.0).abs() <= 2 && ((b - t) - window.1).abs() <= 2 {
+        return [0.; 4];
+    }
+    [
+        t.max(0) as f32,
+        (window.1 - b).max(0) as f32,
+        l.max(0) as f32,
+        (window.0 - r).max(0) as f32,
+    ]
+}
+
 pub fn android() -> Option<&'static Android> {
     ANDROID.get()
 }
@@ -170,6 +210,18 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
+    #[test]
+    fn insets_from_content_rect() {
+        assert_eq!(insets_from_rect((1080, 2400), (0, 96, 1080, 2300)), [96., 100., 0., 0.]);
+        assert_eq!(insets_from_rect((2400, 1080), (110, 0, 2290, 1080)), [0., 0., 110., 110.]);
+        assert_eq!(insets_from_rect((1080, 2400), (0, 0, 0, 0)), [0.; 4]);
+        // Surface already sits between the bars: no second gap.
+        assert_eq!(insets_from_rect((1080, 2204), (0, 96, 1080, 2300)), [0.; 4]);
+        // Keyboard shrinks both the surface and the rectangle: still nothing to add.
+        assert_eq!(insets_from_rect((1080, 1200), (0, 96, 1080, 1296)), [0.; 4]);
+        assert_eq!(insets_from_rect((0, 0), (0, 0, 10, 10)), [0.; 4]);
+        assert_eq!(insets_from_rect((100, 100), (-5, -5, 100, 100)), [0.; 4]);
+    }
     #[test]
     fn connection_file_parses() {
         let c: Connection =
