@@ -34,8 +34,20 @@ jobs:
       - name: Install cargo-ndk
         run: cargo +stable install cargo-ndk --locked
         working-directory: ${{ runner.temp }}
-      - name: Build native libraries
-        run: bash android/build-native.sh
+      - name: Build native libraries (app only)
+        run: WITH_MAYARA=0 bash android/build-native.sh
+      - name: Build Mayara for the server role
+        # If this step fails the APK is still built, as a display-only client.
+        continue-on-error: true
+        id: mayara
+        run: |
+          sudo apt-get install -y cmake
+          bash android/build-native.sh
+      - name: Report Mayara result
+        run: |
+          if [ "${{ steps.mayara.outcome }}" != "success" ]; then
+            echo "::warning::Mayara did not build for Android; this APK is display-only. See the log of the Mayara step."
+          fi
       - name: Build APK
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease

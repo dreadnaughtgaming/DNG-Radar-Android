@@ -2130,7 +2130,43 @@ impl App {
                 .show(ctx, |_| {});
         }
     }
+    fn device_role_settings(&mut self, ui: &mut egui::Ui) {
+        ui.heading("This device runs as");
+        let was_server = platform::server_requested(&model::dir());
+        let mut server = was_server;
+        ui.horizontal_wrapped(|ui| {
+            ui.selectable_value(&mut server, false, "Display only");
+            ui.selectable_value(&mut server, true, "Server + display");
+        });
+        ui.small("Display only: a client of a DNG server elsewhere. Server + display: this phone runs Mayara and the DNG server for itself; nothing else can connect to it.");
+        if server != was_server {
+            if server && platform::has_bundled_mayara() {
+                self.config.managed = true;
+            }
+            self.error = match platform::set_server_requested(&model::dir(), server)
+                .map_err(|e| e.to_string())
+                .and_then(|()| self.config.save().map_err(|e| e.to_string()))
+            {
+                Ok(()) => String::new(),
+                Err(e) => format!("Could not save the role: {e}"),
+            };
+        }
+        ui.small("Close the app completely and open it again to apply a change.");
+        if server && !platform::has_bundled_mayara() {
+            ui.colored_label(
+                ui.visuals().warn_fg_color,
+                "This APK has no Mayara server inside, so the server role will start without a radar. Rebuild with Mayara included (see ANDROID.md).",
+            );
+        }
+        if server {
+            ui.small("The server only listens on this device itself (127.0.0.1). Keep the screen on and the app open: Android stops background apps.");
+        }
+        ui.separator();
+    }
     fn display_settings(&mut self, ui: &mut egui::Ui) {
+        if platform::is_android() {
+            self.device_role_settings(ui);
+        }
         ui.heading("Screen edges");
         ui.label("If buttons at the top or sides cannot be pressed, add space here. Applied on top of what the device reports.");
         let before = self.edge;
@@ -3161,6 +3197,26 @@ mod interaction_tests {
         assert!(shapes_have(&desk, "SHARED RADAR CONTROLS"));
         assert!(shapes_have(&desk, "OWN SHIP"));
         assert!(shapes_have(&desk, "DIRECT NAVIGATION & GUIDANCE"));
+    }
+    #[test]
+    fn device_role_section_fits_a_phone_and_offers_both_roles() {
+        let ctx = egui::Context::default();
+        let mut app = client(&ctx);
+        touch_style(&ctx);
+        let mut out = None;
+        for _ in 0..2 {
+            out = Some(ctx.run(
+                egui::RawInput {
+                    screen_rect: Some(Rect::from_min_size(Pos2::ZERO, Vec2::new(360., 640.))),
+                    ..Default::default()
+                },
+                |ctx| {
+                    egui::CentralPanel::default().show(ctx, |ui| app.device_role_settings(ui));
+                },
+            ));
+        }
+        assert!(shapes_have(&out.unwrap(), "This device runs as"));
+        assert!(ctx.used_rect().max.x <= 361., "{:?}", ctx.used_rect());
     }
     #[test]
     fn dual_view_is_switched_off_on_a_phone() {

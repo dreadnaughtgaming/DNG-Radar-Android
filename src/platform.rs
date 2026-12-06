@@ -127,6 +127,35 @@ pub fn chart_folders() -> Vec<PathBuf> {
     v
 }
 
+/// Address the DNG server may listen on. On Android the phone is both server and display,
+/// so the port is only opened on the device itself (127.0.0.1), whatever the config says.
+pub fn listen_address(configured: &str, android: bool) -> String {
+    if !android {
+        return configured.to_string();
+    }
+    let port = configured.rsplit(':').next().filter(|p| p.parse::<u16>().is_ok());
+    format!("127.0.0.1:{}", port.unwrap_or("8765"))
+}
+
+/// Name of the helper executable shipped inside the APK (an ELF file named like a library).
+pub const MAYARA_LIB: &str = "libmayara_server.so";
+
+/// True when this APK contains a Mayara server for the server role to start.
+pub fn has_bundled_mayara() -> bool {
+    bundled(MAYARA_LIB).is_some()
+}
+
+/// Which role the operator chose for this device: `role.txt` in `dir` holds `server`
+/// or `client`. Anything else, or no file, means client.
+pub fn server_requested(dir: &Path) -> bool {
+    std::fs::read_to_string(dir.join("role.txt")).is_ok_and(|t| t.trim() == "server")
+}
+
+pub fn set_server_requested(dir: &Path, server: bool) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    std::fs::write(dir.join("role.txt"), if server { "server" } else { "client" })
+}
+
 pub const CHART_EXTENSIONS: [&str; 5] = ["mbtiles", "kap", "tif", "tiff", "000"];
 
 /// Chart files directly inside `folder`, sorted by name. Unreadable folders
@@ -221,6 +250,27 @@ mod tests {
         assert_eq!(insets_from_rect((1080, 1200), (0, 96, 1080, 1296)), [0.; 4]);
         assert_eq!(insets_from_rect((0, 0), (0, 0, 10, 10)), [0.; 4]);
         assert_eq!(insets_from_rect((100, 100), (-5, -5, 100, 100)), [0.; 4]);
+    }
+    #[test]
+    fn android_listens_on_loopback_only() {
+        assert_eq!(listen_address("0.0.0.0:8765", false), "0.0.0.0:8765");
+        assert_eq!(listen_address("0.0.0.0:8765", true), "127.0.0.1:8765");
+        assert_eq!(listen_address("192.168.1.5:9000", true), "127.0.0.1:9000");
+        assert_eq!(listen_address("[::]:7000", true), "127.0.0.1:7000");
+        assert_eq!(listen_address("nonsense", true), "127.0.0.1:8765");
+    }
+    #[test]
+    fn role_choice_is_remembered_and_defaults_to_client() {
+        let d = std::env::temp_dir().join(format!("dng-role-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        assert!(!server_requested(&d));
+        set_server_requested(&d, true).unwrap();
+        assert!(server_requested(&d));
+        set_server_requested(&d, false).unwrap();
+        assert!(!server_requested(&d));
+        std::fs::write(d.join("role.txt"), "garbage").unwrap();
+        assert!(!server_requested(&d));
+        let _ = std::fs::remove_dir_all(&d);
     }
     #[test]
     fn connection_file_parses() {

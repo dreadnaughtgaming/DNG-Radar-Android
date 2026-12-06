@@ -1,0 +1,193 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 9b9a3ab..1417807 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -57,7 +57,7 @@ env_logger = { version = "0.11", default-features = false, features = ["humantim
+ # `longest_match` / `crc32` on aarch64 (NEON) and ~1.5-2× faster compression
+ # at the same level. Feature unification routes WebSocket permessage-deflate
+ # through this backend as well.
+-flate2 = { version = "1", features = ["zlib-ng-compat"] }
++flate2 = "1"
+ futures = "0.3.32"
+ futures-util = "0.3.32"
+ headers = "0.4.1"
+diff --git a/src/lib/network/android.rs b/src/lib/network/android.rs
+new file mode 100644
+index 0000000..15d5a78
+--- /dev/null
++++ b/src/lib/network/android.rs
+@@ -0,0 +1,140 @@
++//! Android support for the network layer.
++//!
++//! Android is a Linux kernel, but an app may not use netlink (blocked for apps since
++//! Android 11), so address changes are found by polling and interface flags are read
++//! through `getifaddrs`, which Android provides from API 24.
++
++use crate::network::LinkKind;
++use network_interface::{NetworkInterface, NetworkInterfaceConfig};
++use std::collections::BTreeSet;
++use std::time::Duration;
++use tokio::sync::broadcast;
++use tokio_util::sync::CancellationToken;
++
++const POLL_INTERVAL: Duration = Duration::from_secs(3);
++
++pub async fn spawn_wait_for_ip_addr_change(
++    cancel_token: CancellationToken,
++    tx_ip_change: broadcast::Sender<()>,
++) {
++    tokio::spawn(poll_for_ip_addr_change(cancel_token, tx_ip_change));
++}
++
++/// Every `name=address` pair currently configured, for change detection.
++fn address_snapshot() -> BTreeSet<String> {
++    NetworkInterface::show()
++        .map(|all| {
++            all.iter()
++                .flat_map(|i| i.addr.iter().map(move |a| format!("{}={}", i.name, a.ip())))
++                .collect()
++        })
++        .unwrap_or_default()
++}
++
++/// Sends on `tx_ip_change` whenever the set of interface addresses changes.
++async fn poll_for_ip_addr_change(
++    cancel_token: CancellationToken,
++    tx_ip_change: broadcast::Sender<()>,
++) {
++    let mut known = address_snapshot();
++    log::trace!("Polling for IP address changes");
++    loop {
++        tokio::select! {
++            _ = cancel_token.cancelled() => {
++                log::trace!("Shutdown requested");
++                return;
++            }
++            _ = tokio::time::sleep(POLL_INTERVAL) => {
++                let now = address_snapshot();
++                if now != known {
++                    log::trace!("Received IP address change");
++                    known = now;
++                    let _ = tx_ip_change.send(());
++                }
++            }
++        }
++    }
++}
++
++/// Classify an interface by the link technology behind it.
++pub fn link_kind(interface_name: &str) -> LinkKind {
++    if let Some(flags) = interface_flags(interface_name)
++        && !can_carry_radar_traffic(flags)
++    {
++        LinkKind::Unusable
++    } else if is_wireless_name(interface_name) {
++        LinkKind::Wireless
++    } else {
++        LinkKind::Wired
++    }
++}
++
++/// Point-to-point links (VPN, tunnels, mobile data) are no LAN segment. Loopback stays usable.
++fn can_carry_radar_traffic(flags: u32) -> bool {
++    let flags = flags as libc::c_int;
++    flags & libc::IFF_POINTOPOINT == 0 && flags & (libc::IFF_BROADCAST | libc::IFF_LOOPBACK) != 0
++}
++
++/// Android names Wi-Fi interfaces `wlan0`, `wlan1`, ...; wireless extensions are not available.
++fn is_wireless_name(name: &str) -> bool {
++    name.starts_with("wlan") || name.starts_with("wifi") || name.starts_with("p2p")
++}
++
++/// The interface flags, or `None` when the interface is unknown or cannot be listed.
++/// Callers treat `None` as "usable" so a restricted device still works.
++fn interface_flags(interface_name: &str) -> Option<u32> {
++    use std::ffi::CStr;
++    let mut list: *mut libc::ifaddrs = std::ptr::null_mut();
++    // SAFETY: getifaddrs fills `list` with a linked list that freeifaddrs releases;
++    // entries are only read while the list is alive.
++    unsafe {
++        if libc::getifaddrs(&mut list) != 0 {
++            return None;
++        }
++        let mut found = None;
++        let mut cur = list;
++        while !cur.is_null() {
++            let entry = &*cur;
++            if !entry.ifa_name.is_null()
++                && CStr::from_ptr(entry.ifa_name).to_str() == Ok(interface_name)
++            {
++                found = Some(entry.ifa_flags as u32);
++                break;
++            }
++            cur = entry.ifa_next;
++        }
++        libc::freeifaddrs(list);
++        found
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const LAN_BRIDGE_FLAGS: u32 = 0x1003;
++    const ETHERNET_FLAGS: u32 = 0x1303;
++    const TUN_FLAGS: u32 = 0x1091;
++    const LOOPBACK_FLAGS: u32 = 0x49;
++
++    #[test]
++    fn a_lan_carries_radar_traffic_and_a_tunnel_does_not() {
++        assert!(can_carry_radar_traffic(LAN_BRIDGE_FLAGS));
++        assert!(can_carry_radar_traffic(ETHERNET_FLAGS));
++        assert!(!can_carry_radar_traffic(TUN_FLAGS));
++        assert!(can_carry_radar_traffic(LOOPBACK_FLAGS));
++    }
++
++    #[test]
++    fn wifi_names_are_wireless() {
++        assert!(is_wireless_name("wlan0"));
++        assert!(!is_wireless_name("eth0"));
++        assert!(!is_wireless_name("rmnet_data0"));
++    }
++
++    #[test]
++    fn unknown_interface_has_no_flags_and_loopback_is_usable() {
++        assert_eq!(interface_flags("nosuchif0"), None);
++        assert!(!matches!(link_kind("lo"), LinkKind::Unusable));
++    }
++}
+diff --git a/src/lib/network/mod.rs b/src/lib/network/mod.rs
+index 94bfa58..79a9bc5 100644
+--- a/src/lib/network/mod.rs
++++ b/src/lib/network/mod.rs
+@@ -12,6 +12,8 @@ use tokio::net::UdpSocket;
+ pub(crate) mod linux;
+ #[cfg(target_os = "macos")]
+ pub(crate) mod macos;
++#[cfg(target_os = "android")]
++pub(crate) mod android;
+ 
+ #[cfg(target_os = "windows")]
+ pub(crate) mod windows;
+@@ -116,7 +118,7 @@ fn bind_to_multicast(
+ ) -> io::Result<()> {
+     // Linux is special, if we don't disable IP_MULTICAST_ALL the kernel forgets on
+     // which device the multicast packet arrived and sends it to all sockets.
+-    #[cfg(target_os = "linux")]
++    #[cfg(any(target_os = "linux", target_os = "android"))]
+     {
+         use std::{io, mem, os::unix::io::AsRawFd};
+ 
+@@ -402,6 +404,11 @@ pub(crate) use macos::link_kind;
+ #[cfg(target_os = "macos")]
+ pub(crate) use macos::spawn_wait_for_ip_addr_change;
+ 
++#[cfg(target_os = "android")]
++pub(crate) use android::link_kind;
++#[cfg(target_os = "android")]
++pub(crate) use android::spawn_wait_for_ip_addr_change;
++
+ #[cfg(target_os = "linux")]
+ pub(crate) use linux::link_kind;
+ #[cfg(target_os = "linux")]

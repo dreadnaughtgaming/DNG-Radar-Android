@@ -200,7 +200,10 @@ async fn get_config(AS(s): AS<Arc<Shared>>, h: HeaderMap) -> Response {
     Json(s.config.lock().unwrap().clone()).into_response()
 }
 pub async fn serve(s: Arc<Shared>) -> anyhow::Result<()> {
-    let addr = s.config.lock().unwrap().listen.clone();
+    let addr = crate::platform::listen_address(
+        &s.config.lock().unwrap().listen,
+        crate::platform::is_android(),
+    );
     let app = Router::new()
         .route("/api/state", get(state))
         .route("/api/stream", get(upgrade))
@@ -337,6 +340,10 @@ impl Managed {
         ]);
         if !c.interface.trim().is_empty() {
             cmd.args(["-i", c.interface.trim()]);
+        }
+        if let Some(home) = crate::platform::data_dir() {
+            // Android has no HOME; Mayara keeps its settings under it.
+            cmd.env("HOME", home);
         }
         cmd.stdin(Stdio::null())
             .stdout(Stdio::piped())
