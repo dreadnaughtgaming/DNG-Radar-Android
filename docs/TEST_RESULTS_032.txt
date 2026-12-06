@@ -1,0 +1,58 @@
+   Compiling direct-navigation-guidance v0.3.2 (/workspace/scratch/cd51e7d5d381/DirectNavigationGuidanceRust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.59s
+     Running unittests src/main.rs (target/debug/deps/direct_navigation_guidance-f1c57848907e4f46)
+
+running 50 tests
+test charts::tests::mercator ... ok
+test backend::tests::auth_and_power ... ok
+test backend::tests::reflection_does_not_refresh ... ok
+test backend::tests::invalid_upstream_track_cannot_replace_accepted_track ... ok
+test fusion::tests::operator_split_and_epoch_reset ... ok
+test fusion::tests::manual_link_works_with_automatic_disabled ... ok
+test gdal::tests::chart_fixtures ... ignored, requires GDAL runtime and external fixture directory
+test gdal::tests::grounding_geometry_coverage_and_hazards ... ignored, requires GDAL runtime with GEOS
+test fusion::tests::stationary_repeated_snapshot_is_not_confirmation ... ok
+test fusion::tests::sustained_match_single_contact ... ok
+test fusion::tests::stale_static_ais_is_not_a_position_refresh ... ok
+test input::tests::ais_checked ... ok
+test model::tests::unavailable_antenna_never_borrows_another_radar ... ok
+test nav::tests::compass_priority ... ok
+test model::tests::unique_keys ... ok
+test model::tests::reject_bad_outputs ... ok
+test nav::tests::geo_roundtrip ... ok
+test nav::tests::dr_and_cap ... ok
+test model::tests::child_marker_follows_its_own_radar_in_metadata ... ok
+test nav::tests::nmea_checked ... ok
+test fusion::tests::close_ships_stay_separate ... ok
+test quality::tests::range_rate_freeze_and_reference ... ok
+test quality::tests::rejected_jump_does_not_poison_baseline ... ok
+test quality::tests::sentence_atomicity ... ok
+test quality::tests::timestamps_and_missing_reference_fail_closed ... ok
+test rotation::tests::repeated_stationary_spokes_clear_old_rpm ... ok
+test rotation::tests::speed_changes_and_outages ... ok
+test rotation::tests::sweep_is_bounded_and_epoch_scoped ... ok
+test rotation::tests::wrap_and_batched_arrivals_measure_source_speed ... ok
+test safety::tests::missing_chart_or_dr_never_clear ... ok
+test safety::tests::no_arming_with_unknown_vessel_parameters ... ok
+test safety::tests::positive_waterline_and_negative_keel_offsets ... ok
+test picking::tests::close_zoom_accepts_the_whole_visible_echo_pixel ... ok
+test picking::tests::echo_is_selected_and_snapped_with_small_tolerance ... ok
+test sensors::tests::depth_is_source_aware ... ok
+test picking::tests::head_up_pan_and_two_view_scales_match_the_render_quad ... ok
+test picking::tests::another_antenna_or_chart_cannot_supply_the_echo ... ok
+test picking::tests::stale_wrong_range_or_reconnected_radar_is_not_pickable ... ok
+test picking::tests::blank_pixels_do_not_create_hits ... ok
+test sensors::tests::priority_then_fallback ... ok
+test systems::tests::ack_does_not_clear_and_new_occurrence_rearms ... ok
+test systems::tests::hysteresis_delay_and_stale_hold ... ok
+test wire::antenna_tests::antenna_envelopes_keep_identity_and_reject_truncation ... ok
+test wire::tests::framing_and_cat ... ok
+test wire::reference_test::cat_matches_python_reference ... ok
+test wire::tests::malformed_proto ... ok
+test ui::interaction_tests::sweep_length_follows_physical_range_zoom_and_antenna ... ok
+test ui::interaction_tests::placement_is_one_click_and_measurements_are_independent ... ok
+test ui::interaction_tests::right_click_retains_marker_when_pointer_enters_menu ... ok
+test charts::tests::rows_and_overview ... ok
+
+test result: ok. 48 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

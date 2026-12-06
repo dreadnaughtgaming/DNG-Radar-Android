@@ -1,0 +1,50 @@
+{
+  "ServerClient": {
+    "sha256": "a0a3c5c96a8078e677b00b94d3ff34c3b939c9a878252dcfa7da0b0ef2d29f81",
+    "size": 26456139,
+    "resources": {
+      "CompanyName": "Jeffrey",
+      "FileDescription": "Direct Navigation & Guidance - Radar server and operations console",
+      "FileVersion": "0.4.0",
+      "InternalName": "ServerClient",
+      "OriginalFilename": "ServerClient.exe",
+      "ProductName": "Direct Navigation & Guidance",
+      "ProductVersion": "0.4.0",
+      "LegalCopyright": "Copyright Jeffrey. GPL-3.0-or-later."
+    },
+    "subsystem": 2,
+    "signed": false
+  },
+  "Client": {
+    "sha256": "a89357e96e5f99391a40fc13a662e40d43fabd04b3319252fc327e7e4aa06a57",
+    "size": 26456132,
+    "resources": {
+      "CompanyName": "Jeffrey",
+      "FileDescription": "Direct Navigation & Guidance - Radar operations client",
+      "FileVersion": "0.4.0",
+      "InternalName": "Client",
+      "OriginalFilename": "Client.exe",
+      "ProductName": "Direct Navigation & Guidance",
+      "ProductVersion": "0.4.0",
+      "LegalCopyright": "Copyright Jeffrey. GPL-3.0-or-later."
+    },
+    "subsystem": 2,
+    "signed": false
+  },
+  "Server": {
+    "sha256": "c77c506bfff89f6bc348bc1bb73373c12a078990d8a9cd2401c449a96842a5f5",
+    "size": 26456132,
+    "resources": {
+      "CompanyName": "Jeffrey",
+      "FileDescription": "Direct Navigation & Guidance - Headless radar server",
+      "FileVersion": "0.4.0",
+      "InternalName": "Server",
+      "OriginalFilename": "Server.exe",
+      "ProductName": "Direct Navigation & Guidance",
+      "ProductVersion": "0.4.0",
+      "LegalCopyright": "Copyright Jeffrey. GPL-3.0-or-later."
+    },
+    "subsystem": 3,
+    "signed": false
+  }
+}

@@ -1,0 +1,45 @@
+   Compiling direct-navigation-guidance v0.3.0 (/workspace/scratch/cd51e7d5d381/DirectNavigationGuidanceRust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.30s
+     Running unittests src/main.rs (DirectNavigationGuidanceRust/target/debug/deps/direct_navigation_guidance-014f93874ee1bdfd)
+
+running 37 tests
+test charts::tests::mercator ... ok
+test backend::tests::auth_and_power ... ok
+test backend::tests::reflection_does_not_refresh ... ok
+test backend::tests::invalid_upstream_track_cannot_replace_accepted_track ... ok
+test fusion::tests::stale_static_ais_is_not_a_position_refresh ... ok
+test fusion::tests::close_ships_stay_separate ... ok
+test fusion::tests::operator_split_and_epoch_reset ... ok
+test fusion::tests::stationary_repeated_snapshot_is_not_confirmation ... ok
+test fusion::tests::sustained_match_single_contact ... ok
+test fusion::tests::manual_link_works_with_automatic_disabled ... ok
+test model::tests::unavailable_antenna_never_borrows_another_radar ... ok
+test model::tests::unique_keys ... ok
+test model::tests::reject_bad_outputs ... ok
+test nav::tests::geo_roundtrip ... ok
+test nav::tests::dr_and_cap ... ok
+test nav::tests::compass_priority ... ok
+test nav::tests::nmea_checked ... ok
+test quality::tests::range_rate_freeze_and_reference ... ok
+test input::tests::ais_checked ... ok
+test quality::tests::rejected_jump_does_not_poison_baseline ... ok
+test quality::tests::timestamps_and_missing_reference_fail_closed ... ok
+test quality::tests::sentence_atomicity ... ok
+test safety::tests::no_arming_with_unknown_vessel_parameters ... ok
+test safety::tests::missing_chart_or_dr_never_clear ... ok
+test safety::tests::positive_waterline_and_negative_keel_offsets ... ok
+test sensors::tests::priority_then_fallback ... ok
+test systems::tests::ack_does_not_clear_and_new_occurrence_rearms ... ok
+test wire::antenna_tests::antenna_envelopes_keep_identity_and_reject_truncation ... ok
+test wire::tests::framing_and_cat ... ok
+test sensors::tests::depth_is_source_aware ... ok
+test wire::reference_test::cat_matches_python_reference ... ok
+test wire::tests::malformed_proto ... ok
+test model::tests::child_marker_follows_its_own_radar_in_metadata ... ok
+test systems::tests::hysteresis_delay_and_stale_hold ... ok
+test gdal::tests::grounding_geometry_coverage_and_hazards ... ok
+test charts::tests::rows_and_overview ... ok
+test gdal::tests::chart_fixtures ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

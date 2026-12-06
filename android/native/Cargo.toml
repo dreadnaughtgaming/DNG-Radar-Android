@@ -1,0 +1,21 @@
+[package]
+name = "dng-android"
+version = "0.5.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+description = "Android (NativeActivity) shell for Direct Navigation & Guidance"
+
+[lib]
+name = "dng_android"
+crate-type = ["cdylib"]
+
+[dependencies]
+direct-navigation-guidance = { path = "../.." }
+
+# Only meaningful on Android; keeping them target-specific lets `cargo check --workspace`
+# succeed on a desktop machine (the crate is empty there).
+[target.'cfg(target_os = "android")'.dependencies]
+android-activity = { version = "0.6", default-features = false, features = ["native-activity"] }
+log = "0.4"
+android_logger = "0.15"

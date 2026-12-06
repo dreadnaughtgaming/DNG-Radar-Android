@@ -1,0 +1,32 @@
+{
+  "ServerClient": {
+    "version": [
+      0,
+      4,
+      1,
+      0
+    ],
+    "subsystem": 2,
+    "machine": "x86_64"
+  },
+  "Client": {
+    "version": [
+      0,
+      4,
+      1,
+      0
+    ],
+    "subsystem": 2,
+    "machine": "x86_64"
+  },
+  "Server": {
+    "version": [
+      0,
+      4,
+      1,
+      0
+    ],
+    "subsystem": 3,
+    "machine": "x86_64"
+  }
+}

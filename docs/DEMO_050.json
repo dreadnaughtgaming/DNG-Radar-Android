@@ -1,0 +1,10 @@
+{
+  "decimal_ranges_in_video": [
+    7408,
+    926
+  ],
+  "manual_position_survives_spokes": true,
+  "position_updates_in_standby": true,
+  "invalid_latitude_rejected": true,
+  "maintenance_password_needed": false
+}

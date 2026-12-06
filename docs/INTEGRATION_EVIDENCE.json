@@ -1,0 +1,17 @@
+{
+  "source": "official Mayara emulator",
+  "physical_radar_tested": false,
+  "video_from_source": true,
+  "unauthorized_rejected": true,
+  "two_independent_video_streams": [
+    224,
+    224
+  ],
+  "standby_transmit_confirmed": true,
+  "shared_classified_marker": true,
+  "two_rust_clients_agree": true,
+  "mayara_navigation_received": {
+    "lat": 52.964,
+    "heading": 25.0
+  }
+}

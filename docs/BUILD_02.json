@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "rust": "1.90.0",
+  "target": "x86_64-pc-windows-gnu",
+  "sha256": "13f0e559c50a5e17a25f97358f968cf52b51a4df6204f53071cdb6d8a68484f5",
+  "bytes": 71463936,
+  "windows_gui_subsystem": true,
+  "executed_on_windows": false,
+  "default_tests_passed": 27,
+  "external_gdal_tests_passed": 2,
+  "physical_hardware_tested": false
+}

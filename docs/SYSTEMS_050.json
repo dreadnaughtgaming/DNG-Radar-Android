@@ -1,0 +1,21 @@
+{
+  "physical_hardware_tested": false,
+  "source": "synthetic NMEA + Signal K fixtures",
+  "tcp_navigation": true,
+  "udp_navigation": true,
+  "independent_compass": true,
+  "tcp_listen_depth": true,
+  "source_specific_voltage_rule": true,
+  "automatic_single_contact": true,
+  "incompatible_protocol_rejected": true,
+  "ack_keeps_active": true,
+  "shared_alerts_and_contacts": true,
+  "operator_split_and_link": true,
+  "excess_speed_excluded_and_logged": true,
+  "failed_depth_did_not_refresh_accepted_measurement": true,
+  "position_jump_excluded_and_logged": true,
+  "heartbeat_distinguishes_received_from_accepted": true,
+  "fresh_backup_selected": true,
+  "stale_depth_alert_and_low_alarm_held": true,
+  "recovery_and_recurrence_rearmed": true
+}

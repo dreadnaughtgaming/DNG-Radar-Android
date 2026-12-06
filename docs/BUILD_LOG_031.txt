@@ -1,0 +1,2 @@
+   Compiling direct-navigation-guidance v0.3.1 (/workspace/scratch/cd51e7d5d381/DirectNavigationGuidanceRust)
+    Finished `release` profile [optimized] target(s) in 56.21s

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "mayara-server.exe",
+    "bytes": 23329792,
+    "sha256": "696d2542354e363a26368f0f325c33c7ecdcc0e7bcc9cc5159d677cd91a8228d"
+  },
+  {
+    "name": "gdal-runtime.zip",
+    "bytes": 26203100,
+    "sha256": "a10efa8d48c88ef02cb2e382de7f42f683c73616a614bb77d5d575d9b147bde7"
+  }
+]

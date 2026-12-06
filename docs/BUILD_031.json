@@ -1,0 +1,17 @@
+{
+  "version": "0.3.1",
+  "rust": "1.90.0",
+  "target": "x86_64-pc-windows-gnu",
+  "sha256": "704db3cfde2762a35ec362b35d48549548e9d4494d2bf9b521117d20a29be09c",
+  "bytes": 76939205,
+  "windows_gui_subsystem": true,
+  "executed_on_windows": false,
+  "default_tests_passed": 41,
+  "external_gdal_tests_run": false,
+  "physical_hardware_tested": false,
+  "echo_picking_tests_passed": 6,
+  "image_release_profile": {
+    "opt-level": 2,
+    "codegen-units": 1
+  }
+}

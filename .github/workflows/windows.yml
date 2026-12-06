@@ -1,0 +1,28 @@
+name: Windows x64 release
+on: [workflow_dispatch, push]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-gcc-posix
+      CC_x86_64_pc_windows_gnu: x86_64-w64-mingw32-gcc-posix
+      CXX_x86_64_pc_windows_gnu: x86_64-w64-mingw32-g++-posix
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native and cross build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64 libgl1-mesa-dev libx11-dev libxkbcommon-dev libxkbcommon-x11-dev libxi-dev libxcursor-dev libxrandr-dev
+          rustup target add x86_64-pc-windows-gnu --toolchain 1.90.0
+      - name: Test Rust code
+        run: cargo test --locked
+      - name: Build Windows roles
+        run: cargo build --release --locked --target x86_64-pc-windows-gnu
+      - name: Package all roles, runtime and source
+        run: python3 tools/package_release.py --binaries target/x86_64-pc-windows-gnu/release --output "$RUNNER_TEMP/dng-release"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Direct-Navigation-Guidance-Windows
+          path: ${{ runner.temp }}/dng-release/DNG_Rust_*

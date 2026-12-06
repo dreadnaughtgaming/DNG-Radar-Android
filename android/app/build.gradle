@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.jeffrey.dng'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.jeffrey.dng'
+        minSdk 26
+        // 34 keeps the classic window layout. Targeting 35+ forces edge-to-edge drawing,
+        // and a NativeActivity cannot read the system-bar insets to avoid it.
+        targetSdk 34
+        versionCode 50
+        versionName '0.5.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Installable with no key set-up. Replace with your own signingConfig to publish.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    packaging {
+        jniLibs {
+            // The app looks up bundled helpers (libgdal.so, an optional Mayara) in the lib folder.
+            useLegacyPackaging = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

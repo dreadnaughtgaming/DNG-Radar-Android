@@ -1,0 +1,31 @@
+{
+  "version": "0.3.2",
+  "rust": "1.90.0",
+  "target": "x86_64-pc-windows-gnu",
+  "sha256": "f14b7b416d5067dc933d59d1f5ecc3da2d5157cab973f92eba00b978719c6d6d",
+  "bytes": 76248043,
+  "windows_gui_subsystem": true,
+  "executed_on_windows": false,
+  "default_tests_passed": 48,
+  "external_gdal_tests_run": false,
+  "physical_hardware_tested": false,
+  "new_regression_tests": 7,
+  "package_release_overrides": {
+    "image": {
+      "opt-level": 2,
+      "codegen-units": 1
+    },
+    "moxcms": {
+      "opt-level": 2,
+      "codegen-units": 1
+    },
+    "egui": {
+      "opt-level": 2,
+      "codegen-units": 1
+    },
+    "direct-navigation-guidance": {
+      "opt-level": 2,
+      "codegen-units": 1
+    }
+  }
+}
