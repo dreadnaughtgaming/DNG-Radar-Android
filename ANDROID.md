@@ -12,7 +12,7 @@ USB serial GPS/compass and alert sounds (alerts are shown on screen).
 ## Build the APK
 
 **GitHub (easiest):** push this folder to GitHub, open *Actions → Android APK → Run workflow*. The
-`DNG-Radar-Android` artifact contains `DNG-Radar-0.5.0-android.apk`. The workflow tests the Rust code,
+`DNG-Radar-Android` artifact contains `DNG-Radar-0.5.1-android.apk`. The workflow tests the Rust code,
 builds `libdng_android.so` for `arm64-v8a` and `x86_64` with cargo-ndk, and runs Gradle. To add old
 32-bit tablets, run it with ABIs `arm64-v8a armeabi-v7a x86_64`.
 
